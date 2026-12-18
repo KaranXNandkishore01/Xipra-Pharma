@@ -1,17 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { Customer, Supplier } from '../types';
+import { Customer, Supplier, StockItem } from '../types';
 import { formatINR, api } from '../services/api';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Plus } from 'lucide-react';
 
 interface ReturnsExpiryViewProps {
   customers: Customer[];
   suppliers: Supplier[];
+  stockItems?: StockItem[];
 }
 
-export const ReturnsExpiryView: React.FC<ReturnsExpiryViewProps> = () => {
+export const ReturnsExpiryView: React.FC<ReturnsExpiryViewProps> = ({
+  customers,
+  stockItems = []
+}) => {
   const [salesReturns, setSalesReturns] = useState<any[]>([]);
   const [purchaseReturns, setPurchaseReturns] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'sales-returns' | 'purchase-returns'>('sales-returns');
+  const [showReturnModal, setShowReturnModal] = useState(false);
+
+  const [customerId, setCustomerId] = useState(customers[0]?._id || '');
+  const [reason, setReason] = useState<'EXPIRED' | 'NEAR_EXPIRY' | 'BREAKAGE' | 'WRONG_SUPPLY' | 'SLOW_MOVING'>('NEAR_EXPIRY');
+  const [selectedBatchId, setSelectedBatchId] = useState(stockItems[0]?.batchId || '');
+  const [qty, setQty] = useState(5);
+  const [disposition, setDisposition] = useState<'RESTOCK' | 'SUPPLIER_RETURN' | 'DESTROY'>('SUPPLIER_RETURN');
+  const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     loadReturns();
@@ -28,6 +41,45 @@ export const ReturnsExpiryView: React.FC<ReturnsExpiryViewProps> = () => {
       }
     } catch (err: any) {
       console.error(err);
+    }
+  };
+
+  const handleCreateSalesReturn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const custId = customerId || customers[0]?._id;
+    const item = stockItems.find(s => s.batchId === selectedBatchId) || stockItems[0];
+    if (!custId || !item) return;
+
+    setSubmitting(true);
+    try {
+      const taxable = qty * item.ptrPaise;
+      const totalTax = Math.round((taxable * (item.gstRate || 12)) / 100);
+      await api.createSalesReturn({
+        customerId: custId,
+        reason,
+        notes,
+        lines: [{
+          productId: item.productId,
+          productName: item.productName,
+          batchId: item.batchId,
+          batchNo: item.batchNo,
+          expiryDate: item.expiryDate,
+          qty,
+          ratePaise: item.ptrPaise,
+          taxableAmountPaise: taxable,
+          gstRate: item.gstRate || 12,
+          totalTaxPaise: totalTax,
+          grandTotalPaise: taxable + totalTax,
+          disposition
+        }]
+      });
+      setShowReturnModal(false);
+      setActiveTab('sales-returns');
+      loadReturns();
+    } catch (err: any) {
+      alert(`Return error: ${err.message}`);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -53,22 +105,35 @@ export const ReturnsExpiryView: React.FC<ReturnsExpiryViewProps> = () => {
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-1 flex text-xs">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-1 flex text-xs">
+            <button
+              onClick={() => setActiveTab('sales-returns')}
+              className={`px-3.5 py-1.5 rounded-lg font-semibold transition ${
+                activeTab === 'sales-returns' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Customer Sales Returns (Quarantine)
+            </button>
+            <button
+              onClick={() => setActiveTab('purchase-returns')}
+              className={`px-3.5 py-1.5 rounded-lg font-semibold transition ${
+                activeTab === 'purchase-returns' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Supplier Purchase Returns (Debit Notes)
+            </button>
+          </div>
           <button
-            onClick={() => setActiveTab('sales-returns')}
-            className={`px-3.5 py-1.5 rounded-lg font-semibold transition ${
-              activeTab === 'sales-returns' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
-            }`}
+            onClick={() => {
+              if (!customerId && customers[0]) setCustomerId(customers[0]._id);
+              if (!selectedBatchId && stockItems[0]) setSelectedBatchId(stockItems[0].batchId);
+              setShowReturnModal(true);
+            }}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition"
           >
-            Customer Sales Returns (Quarantine)
-          </button>
-          <button
-            onClick={() => setActiveTab('purchase-returns')}
-            className={`px-3.5 py-1.5 rounded-lg font-semibold transition ${
-              activeTab === 'purchase-returns' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Supplier Purchase Returns (Debit Notes)
+            <Plus className="w-4 h-4" />
+            <span>Log Customer Return</span>
           </button>
         </div>
       </div>
@@ -183,6 +248,99 @@ export const ReturnsExpiryView: React.FC<ReturnsExpiryViewProps> = () => {
                 )}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {showReturnModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-800 mb-4">
+              <h3 className="font-bold text-base text-white">Receive Customer Return (Quarantine)</h3>
+              <button onClick={() => setShowReturnModal(false)} className="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <form onSubmit={handleCreateSalesReturn} className="space-y-3 text-xs">
+              <div>
+                <label className="text-slate-400 block mb-1">Chemist / Hospital</label>
+                <select
+                  value={customerId}
+                  onChange={(e) => setCustomerId(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                >
+                  {customers.map(c => (
+                    <option key={c._id} value={c._id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-slate-400 block mb-1">Return Reason</label>
+                  <select
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value as any)}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                  >
+                    <option value="NEAR_EXPIRY">Near Expiry</option>
+                    <option value="EXPIRED">Expired</option>
+                    <option value="BREAKAGE">Breakage / Damaged</option>
+                    <option value="WRONG_SUPPLY">Wrong Supply</option>
+                    <option value="SLOW_MOVING">Slow Moving</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-slate-400 block mb-1">Disposition</label>
+                  <select
+                    value={disposition}
+                    onChange={(e) => setDisposition(e.target.value as any)}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                  >
+                    <option value="SUPPLIER_RETURN">Supplier Claim</option>
+                    <option value="RESTOCK">Restock to Salable</option>
+                    <option value="DESTROY">Destroy / Dump</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="col-span-2">
+                  <label className="text-slate-400 block mb-1">Product & Batch</label>
+                  <select
+                    value={selectedBatchId}
+                    onChange={(e) => setSelectedBatchId(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                  >
+                    {stockItems.map(s => (
+                      <option key={s.batchId} value={s.batchId}>{s.productName} ({s.batchNo})</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-slate-400 block mb-1">Qty</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={qty}
+                    onChange={(e) => setQty(parseInt(e.target.value, 10) || 1)}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white font-mono"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="text-slate-400 block mb-1">Inspection Notes</label>
+                <input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="e.g. Received in sealed strips"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button type="button" onClick={() => setShowReturnModal(false)} className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+                <button type="submit" disabled={submitting} className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
+                  {submitting ? 'Saving...' : 'Log Quarantine Return'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
