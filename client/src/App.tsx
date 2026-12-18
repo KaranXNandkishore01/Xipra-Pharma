@@ -28,6 +28,7 @@ import { ReturnsExpiryView } from './views/ReturnsExpiryView';
 import { ComplianceLicencesView } from './views/ComplianceLicencesView';
 import { LogisticsFleetView } from './views/LogisticsFleetView';
 import { HRPayrollView } from './views/HRPayrollView';
+import { MasterDataView } from './views/MasterDataView';
 import { ChemistPortalView } from './views/ChemistPortalView';
 
 export const App: React.FC = () => {
@@ -49,6 +50,8 @@ export const App: React.FC = () => {
   const [stockLedger, setStockLedger] = useState<StockLedgerEntry[]>([]);
   const [coldChainLogs, setColdChainLogs] = useState<ColdChainLog[]>([]);
   const [nearExpiryList, setNearExpiryList] = useState<any[]>([]);
+  const [schemes, setSchemes] = useState<any[]>([]);
+  const [demandForecast, setDemandForecast] = useState<any[]>([]);
 
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [showBarcodeScanner, setShowBarcodeScanner] = useState<boolean>(false);
@@ -114,7 +117,9 @@ export const App: React.FC = () => {
         grnList,
         ledger,
         tempLogs,
-        nearExp
+        nearExp,
+        schemeList,
+        forecastList
       ] = await Promise.all([
         api.getDashboard().catch(() => null),
         api.getProducts().catch(() => []),
@@ -127,7 +132,9 @@ export const App: React.FC = () => {
         api.getGRNs().catch(() => []),
         api.getStockLedger().catch(() => []),
         api.getColdChainLogs().catch(() => []),
-        api.getNearExpiry().catch(() => [])
+        api.getNearExpiry().catch(() => []),
+        api.getSchemes().catch(() => []),
+        api.getDemandForecast().catch(() => [])
       ]);
 
       setDashboardSummary(dash);
@@ -142,6 +149,8 @@ export const App: React.FC = () => {
       setStockLedger(ledger);
       setColdChainLogs(tempLogs);
       setNearExpiryList(nearExp);
+      setSchemes(schemeList);
+      setDemandForecast(forecastList);
     } catch (err) {
       console.error('Refresh error:', err);
     }
@@ -200,6 +209,7 @@ export const App: React.FC = () => {
             <DashboardView
               summary={dashboardSummary}
               nearExpiryItems={nearExpiryList}
+              demandForecast={demandForecast}
               onNavigate={setCurrentTab}
               onOpenScanner={() => setShowBarcodeScanner(true)}
             />
@@ -246,6 +256,7 @@ export const App: React.FC = () => {
             <ReturnsExpiryView
               customers={customers}
               suppliers={suppliers}
+              stockItems={stockItems}
             />
           )}
 
@@ -254,11 +265,21 @@ export const App: React.FC = () => {
           )}
 
           {currentTab === 'logistics' && (
-            <LogisticsFleetView />
+            <LogisticsFleetView invoices={invoices} />
           )}
 
           {currentTab === 'hr' && (
             <HRPayrollView />
+          )}
+
+          {currentTab === 'master' && (
+            <MasterDataView
+              products={products}
+              customers={customers}
+              suppliers={suppliers}
+              schemes={schemes}
+              onRefresh={refreshAllData}
+            />
           )}
 
           {currentTab === 'chemist-portal' && (

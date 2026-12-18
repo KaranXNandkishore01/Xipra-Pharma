@@ -10,7 +10,8 @@ import {
   FileCheck2,
   Truck,
   Users,
-  Store
+  Store,
+  Database
 } from 'lucide-react';
 
 export type NavTab =
@@ -23,6 +24,7 @@ export type NavTab =
   | 'compliance'
   | 'logistics'
   | 'hr'
+  | 'master'
   | 'chemist-portal';
 
 interface SidebarProps {
@@ -86,6 +88,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, userR
       label: 'HR, Field MR & Payroll',
       icon: <Users className="w-5 h-5" />,
       roles: ['OWNER_ADMIN', 'HR_MANAGER']
+    },
+    {
+      id: 'master',
+      label: 'Master Data & Schemes',
+      icon: <Database className="w-5 h-5" />,
+      roles: ['OWNER_ADMIN', 'PURCHASE_MANAGER', 'SALES_REP', 'ACCOUNTS_FINANCE']
     },
     {
       id: 'chemist-portal',
