@@ -15,6 +15,7 @@ import {
 interface DashboardViewProps {
   summary: DashboardSummary | null;
   nearExpiryItems: any[];
+  demandForecast?: any[];
   onNavigate: (tab: any) => void;
   onOpenScanner: () => void;
 }
@@ -22,6 +23,7 @@ interface DashboardViewProps {
 export const DashboardView: React.FC<DashboardViewProps> = ({
   summary,
   nearExpiryItems,
+  demandForecast = [],
   onNavigate,
   onOpenScanner
 }) => {
@@ -256,6 +258,39 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </div>
+
+      {demandForecast.length > 0 && (
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h3 className="font-bold text-base text-white">Demand Forecast & Auto-Suggested POs</h3>
+              <p className="text-xs text-slate-400">Days-of-cover analysis across active pharma SKUs</p>
+            </div>
+            <button
+              onClick={() => onNavigate('purchase')}
+              className="text-xs text-sky-400 hover:text-sky-300 font-semibold"
+            >
+              Create PO →
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            {demandForecast.slice(0, 4).map((f) => (
+              <div key={f.productId} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                <div className="font-bold text-white truncate">{f.productName}</div>
+                <div className="text-[11px] text-slate-400 font-mono">{f.sku} • On-hand: {f.currentOnHand}</div>
+                <div className="flex justify-between items-center pt-1">
+                  <span className="text-slate-400">Cover: <strong className={f.needsImmediateOrder ? 'text-rose-400' : 'text-emerald-400'}>{f.daysOfCover}d</strong></span>
+                  {f.suggestedPOQty > 0 && (
+                    <span className="px-2 py-0.5 rounded bg-amber-950 text-amber-400 font-mono font-bold text-[10px]">
+                      Order +{f.suggestedPOQty}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
