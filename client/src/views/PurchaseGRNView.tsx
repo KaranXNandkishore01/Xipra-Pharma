@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { PurchaseOrder, GRN, Supplier, Product } from '../types';
 import { formatINR, api } from '../services/api';
-import { PackagePlus, Thermometer } from 'lucide-react';
+import { PackagePlus, Thermometer, Plus, Trash2 } from 'lucide-react';
 
 interface PurchaseGRNViewProps {
   purchaseOrders: PurchaseOrder[];
@@ -14,10 +14,19 @@ interface PurchaseGRNViewProps {
 export const PurchaseGRNView: React.FC<PurchaseGRNViewProps> = ({
   purchaseOrders,
   grns,
+  suppliers,
+  products,
   onRefresh
 }) => {
   const [activeTab, setActiveTab] = useState<'pos' | 'grns'>('grns');
   const [showGRNModal, setShowGRNModal] = useState(false);
+  const [showPOModal, setShowPOModal] = useState(false);
+  const [poSupplierId, setPoSupplierId] = useState(suppliers[0]?._id || '');
+  const [poLines, setPoLines] = useState<Array<{ productId: string; orderQty: number; rateRupees: number }>>([
+    { productId: products[0]?._id || '', orderQty: 50, rateRupees: 120 }
+  ]);
+  const [poNotes, setPoNotes] = useState('');
+  const [creatingPO, setCreatingPO] = useState(false);
 
   const [selectedPO, setSelectedPO] = useState<PurchaseOrder | null>(null);
   const [supplierInvNo, setSupplierInvNo] = useState('');
@@ -58,6 +67,35 @@ export const PurchaseGRNView: React.FC<PurchaseGRNViewProps> = ({
     setShowGRNModal(true);
   };
 
+  const handleCreatePO = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const supplierId = poSupplierId || suppliers[0]?._id;
+    if (!supplierId) return;
+    setCreatingPO(true);
+    try {
+      const lines = poLines.map(l => {
+        const prod = products.find(p => p._id === l.productId) || products[0];
+        return {
+          productId: prod._id,
+          productName: prod.name,
+          sku: prod.sku,
+          packSize: prod.packSize,
+          orderQty: Number(l.orderQty),
+          ratePaise: Math.round(Number(l.rateRupees) * 100),
+          gstRate: prod.gstRate
+        };
+      });
+      await api.createPurchaseOrder({ supplierId, lines, notes: poNotes });
+      setShowPOModal(false);
+      setActiveTab('pos');
+      onRefresh();
+    } catch (err: any) {
+      alert(`Create PO Error: ${err.message}`);
+    } finally {
+      setCreatingPO(false);
+    }
+  };
+
   const handlePostGRN = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPO) return;
@@ -93,7 +131,7 @@ export const PurchaseGRNView: React.FC<PurchaseGRNViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-1 flex text-xs">
             <button
               onClick={() => setActiveTab('grns')}
@@ -112,6 +150,19 @@ export const PurchaseGRNView: React.FC<PurchaseGRNViewProps> = ({
               Purchase Orders (PO)
             </button>
           </div>
+          <button
+            onClick={() => {
+              if (!poSupplierId && suppliers[0]) setPoSupplierId(suppliers[0]._id);
+              if (!poLines[0]?.productId && products[0]) {
+                setPoLines([{ productId: products[0]._id, orderQty: 50, rateRupees: 120 }]);
+              }
+              setShowPOModal(true);
+            }}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Purchase Order</span>
+          </button>
         </div>
       </div>
 
@@ -244,6 +295,111 @@ export const PurchaseGRNView: React.FC<PurchaseGRNViewProps> = ({
                 )}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {showPOModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+              <h3 className="font-bold text-base text-white">Create Manufacturer Purchase Order (PO)</h3>
+              <button onClick={() => setShowPOModal(false)} className="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <form onSubmit={handleCreatePO} className="space-y-4 text-xs">
+              <div>
+                <label className="text-slate-400 block mb-1">Supplier / Manufacturer</label>
+                <select
+                  value={poSupplierId}
+                  onChange={(e) => setPoSupplierId(e.target.value)}
+                  required
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                >
+                  {suppliers.map(s => (
+                    <option key={s._id} value={s._id}>{s.name} ({s.gstin})</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <label className="text-slate-300 font-semibold">Order Items</label>
+                  <button
+                    type="button"
+                    onClick={() => setPoLines([...poLines, { productId: products[0]?._id || '', orderQty: 50, rateRupees: 100 }])}
+                    className="text-sky-400 hover:text-sky-300 font-semibold"
+                  >
+                    + Add Line
+                  </button>
+                </div>
+                {poLines.map((line, idx) => (
+                  <div key={idx} className="flex items-center gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <select
+                      value={line.productId}
+                      onChange={(e) => {
+                        const next = [...poLines];
+                        next[idx].productId = e.target.value;
+                        setPoLines(next);
+                      }}
+                      className="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-2 text-white"
+                    >
+                      {products.map(p => (
+                        <option key={p._id} value={p._id}>{p.name} ({p.packSize})</option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      min="1"
+                      value={line.orderQty}
+                      onChange={(e) => {
+                        const next = [...poLines];
+                        next[idx].orderQty = parseInt(e.target.value, 10) || 1;
+                        setPoLines(next);
+                      }}
+                      className="w-20 bg-slate-900 border border-slate-700 rounded-lg p-2 text-center text-white font-mono"
+                      placeholder="Qty"
+                    />
+                    <input
+                      type="number"
+                      min="1"
+                      step="0.01"
+                      value={line.rateRupees}
+                      onChange={(e) => {
+                        const next = [...poLines];
+                        next[idx].rateRupees = parseFloat(e.target.value) || 0;
+                        setPoLines(next);
+                      }}
+                      className="w-24 bg-slate-900 border border-slate-700 rounded-lg p-2 text-right text-white font-mono"
+                      placeholder="PTS ₹"
+                    />
+                    {poLines.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setPoLines(poLines.filter((_, i) => i !== idx))}
+                        className="p-1 text-slate-500 hover:text-rose-400"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div>
+                <label className="text-slate-400 block mb-1">PO Notes</label>
+                <input
+                  type="text"
+                  value={poNotes}
+                  onChange={(e) => setPoNotes(e.target.value)}
+                  placeholder="e.g. Monthly replenishment stock"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button type="button" onClick={() => setShowPOModal(false)} className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+                <button type="submit" disabled={creatingPO} className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
+                  {creatingPO ? 'Creating...' : 'Approve & Issue PO'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
