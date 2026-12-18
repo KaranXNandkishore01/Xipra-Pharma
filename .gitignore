@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+client/dist/
+dist/
+build/
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+
+# Local MongoDB data & logs
+data/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
