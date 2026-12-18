@@ -1,11 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { api, formatINR } from '../services/api';
-import { Truck, MapPin, CheckCircle2, Thermometer } from 'lucide-react';
+import { Invoice } from '../types';
+import { Truck, MapPin, CheckCircle2, Thermometer, Plus } from 'lucide-react';
 
-export const LogisticsFleetView: React.FC = () => {
+interface LogisticsFleetViewProps {
+  invoices?: Invoice[];
+}
+
+export const LogisticsFleetView: React.FC<LogisticsFleetViewProps> = ({ invoices = [] }) => {
   const [routes, setRoutes] = useState<any[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [shipments, setShipments] = useState<any[]>([]);
+  const [showDispatchModal, setShowDispatchModal] = useState(false);
+
+  const [selectedRouteCode, setSelectedRouteCode] = useState('');
+  const [selectedVehicleNo, setSelectedVehicleNo] = useState('');
+  const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<string[]>([]);
+  const [dispatching, setDispatching] = useState(false);
 
   useEffect(() => {
     loadLogistics();
@@ -21,8 +32,46 @@ export const LogisticsFleetView: React.FC = () => {
       setRoutes(r);
       setVehicles(v);
       setShipments(s);
+      if (r[0] && !selectedRouteCode) setSelectedRouteCode(r[0].routeCode);
+      if (v[0] && !selectedVehicleNo) setSelectedVehicleNo(v[0].vehicleNo);
     } catch (err: any) {
       console.error(err);
+    }
+  };
+
+  const handleDispatchShipment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const rt = routes.find(r => r.routeCode === selectedRouteCode) || routes[0];
+    const veh = vehicles.find(v => v.vehicleNo === selectedVehicleNo) || vehicles[0];
+    const chosenInvoices = invoices.filter(inv => selectedInvoiceIds.includes(inv._id));
+    if (!rt || !veh || chosenInvoices.length === 0) {
+      alert('Select a route, vehicle, and at least one invoice to dispatch.');
+      return;
+    }
+
+    setDispatching(true);
+    try {
+      await api.createShipment({
+        routeCode: rt.routeCode,
+        routeName: rt.name,
+        vehicleNo: veh.vehicleNo,
+        driverName: veh.driverName,
+        driverPhone: veh.driverPhone,
+        stops: chosenInvoices.map(inv => ({
+          invoiceId: inv._id,
+          invoiceNo: inv.invoiceNo,
+          customerId: typeof inv.customerId === 'object' ? inv.customerId._id : inv.customerId,
+          customerName: inv.customerName,
+          grandTotalPaise: inv.grandTotalPaise
+        }))
+      });
+      setShowDispatchModal(false);
+      setSelectedInvoiceIds([]);
+      loadLogistics();
+    } catch (err: any) {
+      alert(`Dispatch error: ${err.message}`);
+    } finally {
+      setDispatching(false);
     }
   };
 
@@ -44,14 +93,24 @@ export const LogisticsFleetView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <Truck className="w-6 h-6 text-sky-400" />
-          Logistics, Route Planning & Proof of Delivery (POD)
-        </h2>
-        <p className="text-xs text-slate-400">
-          Delivery fleet across Pipariya, Sohagpur, Bankhedi and Pachmarhi with live cold-chain transport & digital POD
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            <Truck className="w-6 h-6 text-sky-400" />
+            Logistics, Route Planning & Proof of Delivery (POD)
+          </h2>
+          <p className="text-xs text-slate-400">
+            Delivery fleet across Pipariya, Sohagpur, Bankhedi and Pachmarhi with live cold-chain transport & digital POD
+          </p>
+        </div>
+
+        <button
+          onClick={() => setShowDispatchModal(true)}
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Dispatch New Shipment</span>
+        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -149,6 +208,77 @@ export const LogisticsFleetView: React.FC = () => {
           )}
         </div>
       </div>
+
+      {showDispatchModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-800 mb-4">
+              <h3 className="font-bold text-base text-white">Dispatch Vehicle Shipment</h3>
+              <button onClick={() => setShowDispatchModal(false)} className="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <form onSubmit={handleDispatchShipment} className="space-y-4 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-slate-400 block mb-1">Route</label>
+                  <select
+                    value={selectedRouteCode}
+                    onChange={(e) => setSelectedRouteCode(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                  >
+                    {routes.map(r => (
+                      <option key={r._id} value={r.routeCode}>{r.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-slate-400 block mb-1">Vehicle</label>
+                  <select
+                    value={selectedVehicleNo}
+                    onChange={(e) => setSelectedVehicleNo(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white"
+                  >
+                    {vehicles.map(v => (
+                      <option key={v._id} value={v.vehicleNo}>{v.vehicleNo} ({v.driverName})</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="text-slate-400 block mb-1">Select Invoices to Load</label>
+                <div className="max-h-44 overflow-y-auto space-y-1.5 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                  {invoices.map(inv => {
+                    const checked = selectedInvoiceIds.includes(inv._id);
+                    return (
+                      <label key={inv._id} className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-900 cursor-pointer">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              setSelectedInvoiceIds(
+                                checked ? selectedInvoiceIds.filter(id => id !== inv._id) : [...selectedInvoiceIds, inv._id]
+                              );
+                            }}
+                          />
+                          <span className="font-mono text-sky-400 font-bold">{inv.invoiceNo}</span>
+                          <span className="text-white">{inv.customerName}</span>
+                        </div>
+                        <span className="font-mono font-bold text-emerald-400">{formatINR(inv.grandTotalPaise)}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button type="button" onClick={() => setShowDispatchModal(false)} className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Cancel</button>
+                <button type="submit" disabled={dispatching} className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
+                  {dispatching ? 'Dispatching...' : 'Create & Dispatch Shipment'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
