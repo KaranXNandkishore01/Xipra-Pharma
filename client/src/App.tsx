@@ -30,11 +30,12 @@ import { LogisticsFleetView } from './views/LogisticsFleetView';
 import { HRPayrollView } from './views/HRPayrollView';
 import { MasterDataView } from './views/MasterDataView';
 import { ChemistPortalView } from './views/ChemistPortalView';
+import { PublicLandingView } from './views/PublicLandingView';
 
 export const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [currentTab, setCurrentTab] = useState<NavTab>('dashboard');
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [roleSwitching, setRoleSwitching] = useState<boolean>(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
 
@@ -67,40 +68,71 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
-    loginAsRole('OWNER_ADMIN');
+    const existingToken = localStorage.getItem('xipra_token');
+    if (existingToken) {
+      setLoading(true);
+      api.getMe()
+        .then(async (user) => {
+          setCurrentUser({
+            id: user._id || user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            permissions: user.permissions || [],
+            branchId: user.branchIds?.[0] || 'branch-pipariya-main',
+            customerId: user.customerId
+          });
+          await refreshAllData();
+        })
+        .catch(() => {
+          setAuthToken(null);
+        })
+        .finally(() => setLoading(false));
+    }
   }, []);
 
-  const loginAsRole = async (role: UserRole) => {
+  const applyPostLogin = async (authRes: any) => {
+    setAuthToken(authRes.accessToken);
+    setCurrentUser(authRes.user);
+    const role = authRes.user.role as UserRole;
+    if (role === 'CHEMIST_PORTAL') {
+      setCurrentTab('chemist-portal');
+    } else if (role === 'WAREHOUSE_STAFF') {
+      setCurrentTab('inventory');
+    } else if (role === 'ACCOUNTS_FINANCE') {
+      setCurrentTab('finance');
+    } else if (role === 'PURCHASE_MANAGER') {
+      setCurrentTab('purchase');
+    } else if (role === 'HR_MANAGER') {
+      setCurrentTab('hr');
+    } else {
+      setCurrentTab('dashboard');
+    }
+    await refreshAllData();
+  };
+
+  const loginWithCredentials = async (email: string, password: string) => {
     setRoleSwitching(true);
     setConnectionError(null);
     try {
-      const email = ROLE_ACCOUNTS[role] || 'admin@xiprapharma.com';
-      const authRes = await api.login({ email, password: 'Xipra@123' });
-      setAuthToken(authRes.accessToken);
-      setCurrentUser(authRes.user);
-
-      if (role === 'CHEMIST_PORTAL') {
-        setCurrentTab('chemist-portal');
-      } else if (role === 'WAREHOUSE_STAFF') {
-        setCurrentTab('inventory');
-      } else if (role === 'ACCOUNTS_FINANCE') {
-        setCurrentTab('finance');
-      } else if (role === 'PURCHASE_MANAGER') {
-        setCurrentTab('purchase');
-      } else if (role === 'HR_MANAGER') {
-        setCurrentTab('hr');
-      } else {
-        setCurrentTab('dashboard');
-      }
-
-      await refreshAllData();
+      const authRes = await api.login({ email, password });
+      await applyPostLogin(authRes);
     } catch (err: any) {
-      console.error('Login error:', err);
       setConnectionError(err.message || 'Unable to connect to XIPRA Pharma ERP API');
     } finally {
       setRoleSwitching(false);
-      setLoading(false);
     }
+  };
+
+  const loginAsRole = async (role: UserRole) => {
+    const email = ROLE_ACCOUNTS[role] || 'admin@xiprapharma.com';
+    await loginWithCredentials(email, 'Xipra@123');
+  };
+
+  const handleLogout = () => {
+    setAuthToken(null);
+    setCurrentUser(null);
+    setConnectionError(null);
   };
 
   const refreshAllData = async () => {
@@ -168,6 +200,17 @@ export const App: React.FC = () => {
     );
   }
 
+  if (!currentUser) {
+    return (
+      <PublicLandingView
+        onLogin={loginWithCredentials}
+        onDemoRoleLogin={loginAsRole}
+        loading={roleSwitching}
+        error={connectionError}
+      />
+    );
+  }
+
   const currentChemist = customers.find(c => c.code === 'CUST-PIP-001') || customers[0] || null;
 
   return (
@@ -176,6 +219,7 @@ export const App: React.FC = () => {
         currentUser={currentUser}
         onRoleSwitch={loginAsRole}
         onOpenScanner={() => setShowBarcodeScanner(true)}
+        onLogout={handleLogout}
         loading={roleSwitching}
       />
 

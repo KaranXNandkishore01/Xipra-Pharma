@@ -1,11 +1,12 @@
 import React from 'react';
 import { User, UserRole } from '../types';
-import { ShieldCheck, Thermometer, UserCheck, RefreshCw, Barcode } from 'lucide-react';
+import { ShieldCheck, Thermometer, UserCheck, RefreshCw, Barcode, LogOut } from 'lucide-react';
 
 interface HeaderProps {
   currentUser: User | null;
   onRoleSwitch: (role: UserRole) => void;
   onOpenScanner: () => void;
+  onLogout?: () => void;
   loading: boolean;
 }
 
@@ -13,6 +14,7 @@ export const Header: React.FC<HeaderProps> = ({
   currentUser,
   onRoleSwitch,
   onOpenScanner,
+  onLogout,
   loading
 }) => {
   const roles: { role: UserRole; label: string }[] = [
@@ -88,6 +90,15 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
             <div className="text-[10px] text-slate-400">{currentUser?.email}</div>
           </div>
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className="ml-1 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition"
+              title="Public Website / Sign Out"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
     </header>
