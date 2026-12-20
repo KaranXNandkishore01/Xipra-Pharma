@@ -262,6 +262,7 @@ export const App: React.FC = () => {
           {currentTab === 'sales' && (
             <SalesOrdersView
               orders={salesOrders}
+              invoices={invoices}
               customers={customers}
               products={products}
               onOrderCreated={refreshAllData}
