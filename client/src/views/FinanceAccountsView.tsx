@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ReceivablesAgeingCustomer, JournalEntry, Customer } from '../types';
 import { formatINR, api } from '../services/api';
+import { downloadCSV } from '../utils/csv';
 import {
   Receipt,
   Clock,
@@ -172,6 +173,30 @@ export const FinanceAccountsView: React.FC<FinanceAccountsViewProps> = ({ custom
                 Chemist overdue balances drive order escalation and dispatch blocks beyond 21/30 credit days
               </p>
             </div>
+            {ageingList.length > 0 && (
+              <button
+                onClick={() =>
+                  downloadCSV(
+                    `xipra-receivables-ageing-${new Date().toISOString().slice(0, 10)}`,
+                    ['Chemist', 'Drug Licence', 'Credit Limit (INR)', 'Total Outstanding (INR)', '0-30d', '31-60d', '61-90d', '90+d'],
+                    ageingList.map((c) => [
+                      c.customerName,
+                      c.drugLicenceNo,
+                      (c.creditLimitPaise / 100).toFixed(2),
+                      (c.totalOutstandingPaise / 100).toFixed(2),
+                      (c.bucket_0_30 / 100).toFixed(2),
+                      (c.bucket_31_60 / 100).toFixed(2),
+                      (c.bucket_61_90 / 100).toFixed(2),
+                      (c.bucket_90_plus / 100).toFixed(2)
+                    ])
+                  )
+                }
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold transition"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export Ageing CSV</span>
+              </button>
+            )}
           </div>
 
           <div className="overflow-x-auto">
