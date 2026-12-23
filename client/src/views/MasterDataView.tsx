@@ -79,11 +79,11 @@ export const MasterDataView: React.FC<MasterDataViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Database className="w-6 h-6 text-blue-600" />
-            Master Data & Trade Schemes
+            <Database className="w-5 h-5 text-blue-600" />
+            Masters & Trade Schemes
           </h2>
           <p className="text-xs text-slate-500">
-            Drug catalog with HSN/GST/Schedule, licensed Chemists & Hospitals, Pharma Manufacturers, and Trade Offers
+            Medicines, Medical Stores / Hospitals, Companies, and Bonus Schemes (e.g. 10+1)
           </p>
         </div>
 

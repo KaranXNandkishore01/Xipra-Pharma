@@ -90,11 +90,11 @@ export const FinanceAccountsView: React.FC<FinanceAccountsViewProps> = ({ custom
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Receipt className="w-6 h-6 text-blue-600" />
-            Accounts, GST & Receivables Ageing
+            <Receipt className="w-5 h-5 text-blue-600" />
+            Accounts, Party Khata & GST
           </h2>
           <p className="text-xs text-slate-500">
-            Double-entry journals from day one, credit-controlled ageing, P&L, Balance Sheet, and GSTR-1 export
+            Party-wise pending bills, payment receipts, day book, P&L, Balance Sheet, and GSTR-1
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export const FinanceAccountsView: React.FC<FinanceAccountsViewProps> = ({ custom
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 transition"
           >
             <Plus className="w-4 h-4" />
-            <span>Record Collection / Receipt</span>
+            <span>Enter Payment Received</span>
           </button>
         </div>
       </div>
@@ -125,7 +125,7 @@ export const FinanceAccountsView: React.FC<FinanceAccountsViewProps> = ({ custom
             activeTab === 'ageing' ? 'bg-blue-600 text-white shadow' : 'text-slate-500 hover:text-slate-900'
           }`}
         >
-          Receivables Ageing (0-90+ Days)
+          Party Ageing (0-90+ Days)
         </button>
         <button
           onClick={() => setActiveTab('journals')}
@@ -133,7 +133,7 @@ export const FinanceAccountsView: React.FC<FinanceAccountsViewProps> = ({ custom
             activeTab === 'journals' ? 'bg-blue-600 text-white shadow' : 'text-slate-500 hover:text-slate-900'
           }`}
         >
-          Double-Entry Journals
+          Day Book / Journals
         </button>
         <button
           onClick={() => setActiveTab('pnl')}
@@ -141,7 +141,7 @@ export const FinanceAccountsView: React.FC<FinanceAccountsViewProps> = ({ custom
             activeTab === 'pnl' ? 'bg-blue-600 text-white shadow' : 'text-slate-500 hover:text-slate-900'
           }`}
         >
-          Profit & Loss Statement
+          Profit & Loss
         </button>
         <button
           onClick={() => setActiveTab('balance-sheet')}
@@ -157,7 +157,7 @@ export const FinanceAccountsView: React.FC<FinanceAccountsViewProps> = ({ custom
             activeTab === 'gstr1' ? 'bg-blue-600 text-white shadow' : 'text-slate-500 hover:text-slate-900'
           }`}
         >
-          GSTR-1 Tax Summary
+          GSTR-1 Summary
         </button>
       </div>
 

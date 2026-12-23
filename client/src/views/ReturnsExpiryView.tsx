@@ -97,11 +97,11 @@ export const ReturnsExpiryView: React.FC<ReturnsExpiryViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <RotateCcw className="w-6 h-6 text-blue-600" />
-            Pharma Returns, Quarantine & Claims
+            <RotateCcw className="w-5 h-5 text-blue-600" />
+            Expiry, Breakage & Returns
           </h2>
           <p className="text-xs text-slate-500">
-            Chemist return authorizations, quarantine bin management, Credit Notes, and manufacturer claim debit notes
+            Party expiry/breakage returns, Credit Notes, and company claim Debit Notes
           </p>
         </div>
 

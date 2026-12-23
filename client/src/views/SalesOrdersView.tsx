@@ -149,11 +149,11 @@ export const SalesOrdersView: React.FC<SalesOrdersViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <ShoppingCart className="w-6 h-6 text-blue-600" />
-            Sales Orders & FEFO Allocation
+            <ShoppingCart className="w-5 h-5 text-blue-600" />
+            Orders & GST Billing
           </h2>
           <p className="text-xs text-slate-500">
-            Automated First-Expiry-First-Out batch reservation, drug licence compliance & credit control
+            Auto-picks nearest expiry batch, checks party Drug Licence & credit limit
           </p>
         </div>
 
@@ -173,7 +173,7 @@ export const SalesOrdersView: React.FC<SalesOrdersViewProps> = ({
                 activeTab === 'invoices' ? 'bg-blue-600 text-white shadow' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              GST Invoices ({invoices.length})
+              GST Bills ({invoices.length})
             </button>
           </div>
 
@@ -207,7 +207,7 @@ export const SalesOrdersView: React.FC<SalesOrdersViewProps> = ({
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition"
           >
             <Plus className="w-4 h-4" />
-            <span>New Sales Order (FEFO)</span>
+            <span>New Order / Bill</span>
           </button>
         </div>
       </div>
@@ -387,7 +387,7 @@ export const SalesOrdersView: React.FC<SalesOrdersViewProps> = ({
                             className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow transition inline-flex items-center gap-1"
                           >
                             <FileText className="w-3 h-3" />
-                            <span>Issue GST Invoice</span>
+                            <span>Make GST Bill</span>
                           </button>
                         )}
                         {isInvoiced && (

@@ -123,11 +123,11 @@ export const PurchaseGRNView: React.FC<PurchaseGRNViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <PackagePlus className="w-6 h-6 text-blue-600" />
-            Procurement, GRN & 3-Way Match
+            <PackagePlus className="w-5 h-5 text-blue-600" />
+            Purchase & Stock Inward (GRN)
           </h2>
           <p className="text-xs text-slate-500">
-            Goods Receipt Note with batch & expiry capture, damaged stock quarantine, and PO-GRN-Invoice matching
+            Raise company POs, enter batch & expiry on arrival, and match with supplier bill
           </p>
         </div>
 
@@ -139,7 +139,7 @@ export const PurchaseGRNView: React.FC<PurchaseGRNViewProps> = ({
                 activeTab === 'grns' ? 'bg-blue-600 text-white shadow' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              Goods Receipt Notes (GRN)
+              Stock Inward (GRN)
             </button>
             <button
               onClick={() => setActiveTab('pos')}
@@ -147,7 +147,7 @@ export const PurchaseGRNView: React.FC<PurchaseGRNViewProps> = ({
                 activeTab === 'pos' ? 'bg-blue-600 text-white shadow' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              Purchase Orders (PO)
+              Company POs
             </button>
           </div>
           <button

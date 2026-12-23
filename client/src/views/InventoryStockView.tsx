@@ -95,11 +95,11 @@ export const InventoryStockView: React.FC<InventoryStockViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Boxes className="w-6 h-6 text-blue-600" />
-            Batch Inventory & Stock Control
+            <Boxes className="w-5 h-5 text-blue-600" />
+            Stock & Batch Register
           </h2>
           <p className="text-xs text-slate-500">
-            Append-only stock ledger, FEFO shelf surveillance, cold-chain temperature telemetry, and cycle audits
+            Batch-wise stock, in/out register, fridge temperature log, and physical stock check
           </p>
         </div>
 

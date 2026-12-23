@@ -35,11 +35,11 @@ export const ComplianceLicencesView: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <FileCheck2 className="w-6 h-6 text-blue-600" />
-            Statutory Compliance & Schedule H Registers
+            <FileCheck2 className="w-5 h-5 text-blue-600" />
+            Drug Licences & Schedule H Register
           </h2>
           <p className="text-xs text-slate-500">
-            Mandatory Schedule H/H1 registers under Drugs & Cosmetics Rules 1945, licence renewals, and immutable audit trails
+            Schedule H / H1 sales register, 20B/21B licence expiry tracking, and activity logs
           </p>
         </div>
 

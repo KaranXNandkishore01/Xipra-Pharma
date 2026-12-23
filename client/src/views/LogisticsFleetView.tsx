@@ -96,11 +96,11 @@ export const LogisticsFleetView: React.FC<LogisticsFleetViewProps> = ({ invoices
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Truck className="w-6 h-6 text-blue-600" />
-            Logistics, Route Planning & Proof of Delivery (POD)
+            <Truck className="w-5 h-5 text-blue-600" />
+            Delivery Routes, Tempo & POD
           </h2>
           <p className="text-xs text-slate-500">
-            Delivery fleet across Pipariya, Sohagpur, Bankhedi and Pachmarhi with live cold-chain transport & digital POD
+            Pipariya, Sohagpur, Bankhedi & Pachmarhi dispatch with delivery confirmation (POD)
           </p>
         </div>
 

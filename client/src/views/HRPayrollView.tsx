@@ -46,11 +46,11 @@ export const HRPayrollView: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Users className="w-6 h-6 text-blue-600" />
-            Human Resources, Field MR & Monthly Payroll
+            <Users className="w-5 h-5 text-blue-600" />
+            Staff, Field MR & Salary
           </h2>
           <p className="text-xs text-slate-500">
-            Attendance with GPS field rep visits, target incentives, statutory PF/ESI deductions, and automated payroll journal posting
+            Staff attendance, MR market visits, sales incentives, PF/ESI, and monthly salary slips
           </p>
         </div>
 
