@@ -14,24 +14,24 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, onClose }) 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
       <div className="bg-white text-slate-900 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto border border-slate-200">
-        <div className="no-print bg-slate-900 text-white px-6 py-3 flex items-center justify-between border-b border-slate-800">
+        <div className="no-print bg-white text-white px-6 py-3 flex items-center justify-between border-b border-slate-200">
           <div className="flex items-center gap-2">
             <span className="font-bold text-sm">Tax Invoice Preview</span>
-            <span className="font-mono text-xs px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800">
+            <span className="font-mono text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-200">
               {invoice.invoiceNo}
             </span>
           </div>
           <div className="flex items-center gap-3">
             <button
               onClick={() => window.print()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow transition"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow transition"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print Tax Invoice</span>
             </button>
             <button
               onClick={onClose}
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
             >
               <X className="w-5 h-5" />
             </button>
@@ -48,7 +48,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, onClose }) 
                 <p className="text-slate-600">Phone: +91 7576 222345 / 98260 12345 • Email: billing@xiprapharma.com</p>
               </div>
               <div className="text-right">
-                <span className="inline-block px-3 py-1 text-xs font-black tracking-wider uppercase bg-slate-900 text-white rounded">
+                <span className="inline-block px-3 py-1 text-xs font-black tracking-wider uppercase bg-white text-white rounded">
                   TAX INVOICE
                 </span>
                 <p className="font-mono font-bold text-sm mt-1 text-slate-900">{invoice.invoiceNo}</p>
@@ -66,7 +66,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, onClose }) 
 
           <div className="grid grid-cols-2 gap-4 mb-4 border border-slate-200 p-3 rounded-lg bg-slate-50/50">
             <div>
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Billed To (Chemist/Hospital)</div>
+              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Billed To (Chemist/Hospital)</div>
               <div className="text-sm font-bold text-slate-900">{invoice.customerName}</div>
               <div className="text-slate-600 mt-0.5"><strong>Drug Licence:</strong> {invoice.customerLicenceNo}</div>
               <div className="text-slate-600"><strong>GSTIN:</strong> {invoice.customerGSTIN || 'Unregistered / Retail'}</div>
@@ -74,7 +74,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, onClose }) 
             </div>
             <div className="text-right flex flex-col justify-between">
               <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">E-Invoice & Transport</div>
+                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">E-Invoice & Transport</div>
                 {invoice.irn && (
                   <div className="text-[10px] text-slate-600 font-mono break-all">
                     <strong>IRN:</strong> {invoice.irn.slice(0, 36)}...
@@ -85,7 +85,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, onClose }) 
                     E-Way Bill: {invoice.ewayBillNo}
                   </div>
                 ) : (
-                  <div className="text-[10px] text-slate-400 mt-1">E-Way Bill: Not required (&lt; ₹50,000)</div>
+                  <div className="text-[10px] text-slate-500 mt-1">E-Way Bill: Not required (&lt; ₹50,000)</div>
                 )}
               </div>
               <div className="flex items-center justify-end gap-1.5 text-slate-500 text-[10px]">

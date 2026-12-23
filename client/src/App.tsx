@@ -190,12 +190,12 @@ export const App: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-600 to-teal-400 flex items-center justify-center font-black text-2xl shadow-xl animate-bounce mb-4">
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center text-slate-900">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-teal-400 flex items-center justify-center font-black text-2xl shadow-xl animate-bounce mb-4">
           XP
         </div>
-        <h2 className="text-lg font-bold text-slate-200">XIPRA Pharma, Pipariya</h2>
-        <p className="text-xs text-slate-400 mt-1">Connecting to Distribution ERP Core...</p>
+        <h2 className="text-lg font-bold text-slate-800">XIPRA Pharma, Pipariya</h2>
+        <p className="text-xs text-slate-500 mt-1">Connecting to Distribution ERP Core...</p>
       </div>
     );
   }
@@ -214,7 +214,7 @@ export const App: React.FC = () => {
   const currentChemist = customers.find(c => c.code === 'CUST-PIP-001') || customers[0] || null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-sky-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-blue-500 selection:text-slate-900">
       <Header
         currentUser={currentUser}
         onRoleSwitch={loginAsRole}
@@ -224,9 +224,9 @@ export const App: React.FC = () => {
       />
 
       {connectionError && (
-        <div className="bg-rose-950/90 border-b border-rose-800 px-6 py-2.5 flex items-center justify-between text-xs text-rose-200">
+        <div className="bg-rose-50 border-b border-rose-200 px-6 py-2.5 flex items-center justify-between text-xs text-rose-800">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>
               <strong>Connection Error:</strong> {connectionError}. Ensure MongoDB and the backend server are running.
             </span>

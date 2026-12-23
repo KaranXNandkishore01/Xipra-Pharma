@@ -73,19 +73,19 @@ export const ChemistPortalView: React.FC<ChemistPortalViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-wrap justify-between items-center gap-4">
+      <div className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 border border-blue-700 rounded-2xl p-6 shadow-xl flex flex-wrap justify-between items-center gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full bg-sky-950 text-sky-400 font-bold text-xs border border-sky-800">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white font-bold text-xs border border-white/25">
               Chemist Self-Service Portal
             </span>
-            <span className="text-xs text-slate-400">Pipariya, Dist. Narmadapuram</span>
+            <span className="text-xs text-blue-100">Pipariya, Dist. Narmadapuram</span>
           </div>
           <h2 className="text-2xl font-black text-white">{customer?.name || 'Pipariya Medicos'}</h2>
-          <div className="text-xs text-slate-300 mt-1 flex flex-wrap gap-4 font-mono">
-            <span>D.L. No: <strong>{customer?.drugLicenceNo || 'MP/HOS/20B/2019/1124'}</strong></span>
+          <div className="text-xs text-blue-100 mt-1 flex flex-wrap gap-4 font-mono">
+            <span>D.L. No: <strong className="text-white">{customer?.drugLicenceNo || 'MP/HOS/20B/2019/1124'}</strong></span>
             <span>Credit Limit: <strong className="text-white">{formatINR(customer?.creditLimitPaise || 25000000)}</strong></span>
-            <span>Current Outstanding: <strong className="text-amber-400">{formatINR(customer?.outstandingPaise || 0)}</strong></span>
+            <span>Current Outstanding: <strong className="text-amber-200">{formatINR(customer?.outstandingPaise || 0)}</strong></span>
           </div>
         </div>
 
@@ -100,14 +100,14 @@ export const ChemistPortalView: React.FC<ChemistPortalViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="font-bold text-base text-white">Order Medicines Online</h3>
-                <p className="text-xs text-slate-400">Live warehouse available stock at wholesale Retailer Rate (PTR)</p>
+                <h3 className="font-bold text-base text-slate-900">Order Medicines Online</h3>
+                <p className="text-xs text-slate-500">Live warehouse available stock at wholesale Retailer Rate (PTR)</p>
               </div>
-              <span className="text-xs text-slate-400">
-                Cart Items: <strong className="text-white">{cartItems.length}</strong>
+              <span className="text-xs text-slate-500">
+                Cart Items: <strong className="text-slate-900">{cartItems.length}</strong>
               </span>
             </div>
 
@@ -120,47 +120,47 @@ export const ChemistPortalView: React.FC<ChemistPortalViewProps> = ({
                 const currentQty = cart[p._id] || 0;
 
                 return (
-                  <div key={p._id} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap justify-between items-center gap-3 text-xs">
+                  <div key={p._id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between items-center gap-3 text-xs">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-white text-sm">{p.name}</span>
+                        <span className="font-bold text-slate-900 text-sm">{p.name}</span>
                         {p.schedule !== 'NONE' && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-950 text-rose-300 border border-rose-800">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                             {p.schedule}
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">{p.composition} ({p.packSize})</div>
-                      <div className="text-[11px] font-mono mt-1 text-slate-300">
-                        PTR: <strong className="text-white">{formatINR(ptr)}</strong> • MRP: {formatINR(mrp)}
+                      <div className="text-[11px] text-slate-500 mt-0.5">{p.composition} ({p.packSize})</div>
+                      <div className="text-[11px] font-mono mt-1 text-slate-700">
+                        PTR: <strong className="text-slate-900">{formatINR(ptr)}</strong> • MRP: {formatINR(mrp)}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3">
                       <div className="text-right">
-                        <div className={`font-mono font-bold text-xs ${available > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        <div className={`font-mono font-bold text-xs ${available > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                           {available > 0 ? `${available} In Stock` : 'Out of Stock'}
                         </div>
                         <span className="text-[10px] text-slate-500 font-mono">FEFO Ready</span>
                       </div>
 
-                      <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg p-1">
+                      <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg p-1">
                         <button
                           type="button"
                           onClick={() => handleUpdateQty(p._id, currentQty - 5)}
                           disabled={currentQty <= 0}
-                          className="w-6 h-6 rounded bg-slate-800 text-white font-bold text-xs disabled:opacity-30"
+                          className="w-6 h-6 rounded bg-slate-100 text-white font-bold text-xs disabled:opacity-30"
                         >
                           -
                         </button>
-                        <span className="w-8 text-center font-mono font-bold text-white text-xs">
+                        <span className="w-8 text-center font-mono font-bold text-slate-900 text-xs">
                           {currentQty}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleUpdateQty(p._id, currentQty + 5)}
                           disabled={available <= currentQty}
-                          className="w-6 h-6 rounded bg-slate-800 text-white font-bold text-xs disabled:opacity-30"
+                          className="w-6 h-6 rounded bg-slate-100 text-white font-bold text-xs disabled:opacity-30"
                         >
                           +
                         </button>
@@ -172,15 +172,15 @@ export const ChemistPortalView: React.FC<ChemistPortalViewProps> = ({
             </div>
 
             {cartItems.length > 0 && (
-              <div className="mt-4 p-4 rounded-xl bg-sky-950/60 border border-sky-800 flex justify-between items-center">
+              <div className="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center">
                 <div>
-                  <span className="text-xs text-sky-300">Estimated Total (excl. GST):</span>
-                  <div className="text-xl font-bold font-mono text-white">{formatINR(cartTotalPaise)}</div>
+                  <span className="text-xs text-blue-700">Estimated Total (excl. GST):</span>
+                  <div className="text-xl font-bold font-mono text-slate-900">{formatINR(cartTotalPaise)}</div>
                 </div>
                 <button
                   onClick={handlePlaceOrder}
                   disabled={placingOrder}
-                  className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-lg transition"
+                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg transition"
                 >
                   {placingOrder ? 'Submitting...' : 'Submit Wholesale Order'}
                 </button>
@@ -189,28 +189,28 @@ export const ChemistPortalView: React.FC<ChemistPortalViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm h-fit space-y-4">
-          <h3 className="font-bold text-sm text-white flex items-center gap-2">
-            <FileText className="w-4 h-4 text-sky-400" />
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm h-fit space-y-4">
+          <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+            <FileText className="w-4 h-4 text-blue-600" />
             Your Tax Invoices & Statements
           </h3>
 
           <div className="space-y-2.5 text-xs">
             {chemistInvoices.map((inv) => (
-              <div key={inv._id} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+              <div key={inv._id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="font-mono font-bold text-sky-400">{inv.invoiceNo}</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">
+                  <span className="font-mono font-bold text-blue-600">{inv.invoiceNo}</span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
                     {inv.status}
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-400 font-mono">
+                <div className="flex justify-between text-slate-500 font-mono">
                   <span>Date: {new Date(inv.date).toLocaleDateString('en-IN')}</span>
-                  <span className="font-bold text-white">{formatINR(inv.grandTotalPaise)}</span>
+                  <span className="font-bold text-slate-900">{formatINR(inv.grandTotalPaise)}</span>
                 </div>
                 <button
                   onClick={() => onViewInvoice(inv)}
-                  className="w-full mt-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-semibold transition"
+                  className="w-full mt-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-blue-700 text-[11px] font-semibold transition"
                 >
                   View / Download Tax Invoice
                 </button>

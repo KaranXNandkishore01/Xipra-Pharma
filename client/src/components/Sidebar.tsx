@@ -106,9 +106,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, userR
   const visibleTabs = allTabs.filter(tab => tab.roles.includes(userRole));
 
   return (
-    <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 min-h-[calc(100vh-65px)]">
-      <div className="p-4 border-b border-slate-800/60">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+    <aside className="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 min-h-[calc(100vh-65px)]">
+      <div className="p-4 border-b border-slate-200">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
           Distribution Modules
         </div>
       </div>
@@ -121,25 +121,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab, userR
               onClick={() => onSelectTab(tab.id)}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 isActive
-                  ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
-                  : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+                  : 'text-slate-700 hover:bg-slate-100 hover:text-white'
               }`}
             >
-              <span className={isActive ? 'text-white' : 'text-slate-400'}>{tab.icon}</span>
+              <span className={isActive ? 'text-slate-900' : 'text-slate-500'}>{tab.icon}</span>
               <span className="truncate">{tab.label}</span>
             </button>
           );
         })}
       </nav>
 
-      <div className="p-4 border-t border-slate-800/80 bg-slate-900/60 text-xs text-slate-400">
+      <div className="p-4 border-t border-slate-200 bg-white text-xs text-slate-500">
         <div className="flex items-center justify-between mb-1">
-          <span className="font-semibold text-slate-300">FEFO Engine</span>
-          <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 font-mono text-[10px]">
+          <span className="font-semibold text-slate-700">FEFO Engine</span>
+          <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600 font-mono text-[10px]">
             ACTIVE
           </span>
         </div>
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[11px] text-slate-500">
           Auto batch reservation with min 60-day shelf threshold
         </p>
       </div>
